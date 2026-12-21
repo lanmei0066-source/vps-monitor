@@ -43,6 +43,36 @@ CF VPS Monitor 是一个轻量 VPS 探针面板，使用 Cloudflare Workers 承�
 
 `SUPABASE_SERVICE_ROLE_KEY` 仅作为旧部署兼容变量保留；新部署请使用 `SUPABASE_SECRET_KEY`。
 
+## 部署与使用
+
+### 快速开始
+
+1. **准备配置**
+   - 在 [Supabase](https://supabase.com/) 创建项目，在 **Project Settings -> API Keys** 获取 Project URL（`SUPABASE_URL`）与 Secret Key（`SUPABASE_SECRET_KEY`，格式为 `sb_secret_...`）。
+   - 准备不少于 32 字符的随机字符串作为后台会话签名密钥 `JWT_SECRET`。
+
+2. **部署服务端面板**
+   - **方式一（推荐，Cloudflare 控制台）**：Fork 本仓库，在 Cloudflare Dashboard 的 **Workers & Pages** 关联该仓库，在环境变量中配置 `SUPABASE_URL`、`SUPABASE_SECRET_KEY` 和 `JWT_SECRET`。构建命令填 `npm run build`，部署命令填 `npm run deploy`，点击部署。
+   - **方式二（本地 CLI 部署）**：
+     ```bash
+     npm ci
+     npm run build
+     npx wrangler login
+     npx wrangler secret put SUPABASE_SECRET_KEY
+     npx wrangler secret put JWT_SECRET
+     npm run deploy
+     ```
+
+3. **初始化数据库与创建管理员**
+   - 前往 [Supabase Access Tokens](https://supabase.com/dashboard/account/tokens) 生成临时 Token。
+   - 浏览器访问 `https://<你的 Worker 域名>/db-init`，填入 Token 完成数据库表与迁移初始化。
+   - 访问 `https://<你的 Worker 域名>/admin/login`，首次使用时按提示创建首个管理员账号。
+
+4. **安装 Agent 与监控**
+   - 登录后台，进入「服务器」页面点击添加节点。
+   - 复制生成的安装命令，在目标 VPS 上执行（Unix/Linux 自动识别环境并后台常驻，Windows 执行 PowerShell 脚本）。
+   - 等待 Agent 连接上线后，即可在看板查看实时性能数据，并可配置 Ping 监控、网站检测与告警通知。
+
 ## 面板部署
 
 ### Fork 原仓库部署【推荐，方便更新】
